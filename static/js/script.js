@@ -28,29 +28,47 @@ let lastDisplayedText = null;
 
 // --- Maze geometry (shared between drawMaze and check) ---
 const mazePts = [
-  [0.1,  0.8],
-  [0.3,  0.8],
-  [0.3,  0.5],
-  [0.7,  0.5],
-  [0.7,  0.75],
-  [0.85, 0.75],
-  [0.85, 0.2],
+  [0.1, 0.3],
+  [0.3, 0.3],
+  [0.3, 0.15],
+  [0.7, 0.15],
+  [0.7, 0.275],
+  [0.85, 0.275],
+  [0.85, 0.9],
 ];
 // Goal rectangle in normalised coordinates
-const mazeGoal = { x: 0.80, y: 0.17, w: 0.06, h: 0.06 };
+const mazeGoal = { x: 0.8, y: 0.17, w: 0.06, h: 0.06 };
 
 // MediaPipe hand connections (21 landmark indices)
 const HAND_CONNECTIONS = [
-  [0,1],[1,2],[2,3],[3,4],           // thumb
-  [0,5],[5,6],[6,7],[7,8],           // index
-  [0,9],[9,10],[10,11],[11,12],      // middle
-  [0,13],[13,14],[14,15],[15,16],    // ring
-  [0,17],[17,18],[18,19],[19,20],    // pinky
-  [5,9],[9,13],[13,17],             // palm arch
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 4], // thumb
+  [0, 5],
+  [5, 6],
+  [6, 7],
+  [7, 8], // index
+  [0, 9],
+  [9, 10],
+  [10, 11],
+  [11, 12], // middle
+  [0, 13],
+  [13, 14],
+  [14, 15],
+  [15, 16], // ring
+  [0, 17],
+  [17, 18],
+  [18, 19],
+  [19, 20], // pinky
+  [5, 9],
+  [9, 13],
+  [13, 17], // palm arch
 ];
 
 function pointToSegmentDist(px, py, ax, ay, bx, by) {
-  const dx = bx - ax, dy = by - ay;
+  const dx = bx - ax,
+    dy = by - ay;
   const lenSq = dx * dx + dy * dy;
   if (lenSq === 0) return Math.hypot(px - ax, py - ay);
   const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
@@ -142,12 +160,13 @@ const tutorialStages = [
     prompt: "MAZE PROTOCOL: Reach the green goal. Avoid the white walls!",
     isMaze: true,
     check: (data, screenPos) => {
-      const px = screenPos.x, py = screenPos.y;
+      const px = screenPos.x,
+        py = screenPos.y;
 
       // Check if cursor reached the green goal (geometric)
-      const gx = canvas.width  * mazeGoal.x;
+      const gx = canvas.width * mazeGoal.x;
       const gy = canvas.height * mazeGoal.y;
-      const gw = canvas.width  * mazeGoal.w;
+      const gw = canvas.width * mazeGoal.w;
       const gh = canvas.height * mazeGoal.h;
       if (px >= gx && px <= gx + gw && py >= gy && py <= gy + gh) {
         return true;
@@ -156,11 +175,7 @@ const tutorialStages = [
       // Check if cursor left the black corridor (half-width = 20 canvas px)
       let minDist = Infinity;
       for (let i = 0; i < mazePts.length - 1; i++) {
-        const d = pointToSegmentDist(
-          px, py,
-          mazePts[i][0]   * canvas.width, mazePts[i][1]   * canvas.height,
-          mazePts[i+1][0] * canvas.width, mazePts[i+1][1] * canvas.height
-        );
+        const d = pointToSegmentDist(px, py, mazePts[i][0] * canvas.width, mazePts[i][1] * canvas.height, mazePts[i + 1][0] * canvas.width, mazePts[i + 1][1] * canvas.height);
         minDist = Math.min(minDist, d);
       }
       if (minDist > 20) {
@@ -327,9 +342,7 @@ function enterPlaygroundMode() {
     if (footer) footer.textContent = "Playground Mode Active";
 
     lastDisplayedText = null;
-    setGuideText(
-      "🎉 Demo complete! HandsFree is now in playground mode. Wave your hand and try all gestures — live stats are on screen."
-    );
+    setGuideText("🎉 Demo complete! HandsFree is now in playground mode. Wave your hand and try all gestures — live stats are on screen.");
   }, 500);
 }
 
@@ -359,12 +372,7 @@ function drawMaze() {
 
   // Green goal at the end of the path (normalised so it scales with canvas)
   ctx.fillStyle = "#00FF64";
-  ctx.fillRect(
-    canvas.width  * mazeGoal.x,
-    canvas.height * mazeGoal.y,
-    canvas.width  * mazeGoal.w,
-    canvas.height * mazeGoal.h
-  );
+  ctx.fillRect(canvas.width * mazeGoal.x, canvas.height * mazeGoal.y, canvas.width * mazeGoal.w, canvas.height * mazeGoal.h);
 }
 
 setInterval(() => {
@@ -457,10 +465,13 @@ function drawGame(x, y) {
 }
 
 function drawPlaygroundStats() {
-  const gesture    = latestHandData ? (latestHandData.gesture    || "None") : "None";
-  const confidence = latestHandData ? (latestHandData.confidence || 0) : 0;
+  const gesture = latestHandData ? latestHandData.gesture || "None" : "None";
+  const confidence = latestHandData ? latestHandData.confidence || 0 : 0;
 
-  const bx = 14, by = 14, bw = 240, bh = 94;
+  const bx = 14,
+    by = 14,
+    bw = 240,
+    bh = 94;
 
   ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
   ctx.fillRect(bx, by, bw, bh);
@@ -552,4 +563,3 @@ function drawFinalStar() {
   const cy = canvas.height * 0.45;
   drawStarShape(cx, cy, 65, 28, 5);
 }
-
